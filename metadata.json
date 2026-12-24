@@ -1,0 +1,6 @@
+{
+  "name": "AI Exam Studio",
+  "description": "Bilingual English-Arabic study reader, MCQ exam simulator, flashcards, and interactive CNN lab for Dr. Maha Ibrahim Khaleel's Artificial Intelligence lectures (Lectures 1, 2, 3, and 5).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
