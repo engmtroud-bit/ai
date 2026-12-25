@@ -9,6 +9,7 @@ import { LectureReaderView } from './components/LectureReaderView';
 import { McqExamView, McqInitialConfig } from './components/McqExamView';
 import { OverviewView } from './components/OverviewView';
 import { ReviewSection, ReviewView } from './components/ReviewView';
+import { SpeechToast } from './components/SpeechToast';
 import { TopBar } from './components/TopBar';
 import { useStudyProgress } from './hooks/useStudyProgress';
 import { LectureId, NavTab } from './types';
@@ -77,11 +78,13 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <TopBar
         activeTab={activeTab}
+        darkMode={progress.darkMode}
+        onToggleDarkMode={toggleDarkMode}
         onSelectTab={navigateTop}
         onStartQuickQuiz={() => handleStartMcqMode('exam')}
       />
 
-      <main className="pb-16">
+      <main className="pb-8 md:pb-16">
         {activeTab === 'overview' && (
           <OverviewView
             progress={progress}
@@ -139,12 +142,14 @@ export default function App() {
         {activeTab === 'glossary' && <GlossaryView />}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+      <footer className="border-t border-slate-200 bg-white pt-6 pb-24 text-center text-xs text-slate-500 md:py-6 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
           <span>AI Exam Studio · Computer Techniques Engineering · Lectures 1–5</span>
           <span className="ar-text">تُحفظ نتائجك وتقدمك محلياً داخل المتصفح</span>
         </div>
       </footer>
+
+      <SpeechToast />
     </div>
   );
 }

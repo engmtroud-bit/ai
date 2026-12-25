@@ -171,10 +171,10 @@ export function StudyControlPanel({
   })();
 
   return (
-    <section className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+    <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-4 sm:space-y-6 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-end sm:justify-between dark:border-slate-800">
         <div>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+          <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-50">
             Study Control &amp; Exam Planner
           </h2>
           <p className="ar-text text-sm text-slate-600 dark:text-slate-400">
@@ -183,7 +183,7 @@ export function StudyControlPanel({
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="text-right">
+          <div className="text-left sm:text-right">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Overall Readiness</p>
             <p className="font-display text-2xl font-bold text-blue-700 dark:text-blue-400 tabular-nums">
               {overallReadiness}%
@@ -216,18 +216,20 @@ export function StudyControlPanel({
               type="date"
               value={progress.examDate}
               onChange={(e) => onSetExamDate(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-blue-600 focus:outline-none sm:flex-none sm:py-1.5 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
-            {[1, 3, 5, 7].map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => onSetExamDate(formatFutureDate(d))}
-                className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
-              >
-                {d}d
-              </button>
-            ))}
+            <div className="flex items-center gap-1.5">
+              {[1, 3, 5, 7].map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => onSetExamDate(formatFutureDate(d))}
+                  className="rounded-md border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700 sm:py-1.5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                >
+                  {d}d
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -267,8 +269,72 @@ export function StudyControlPanel({
         </div>
       </div>
 
-      {/* Per-Lecture Mastery Checklist Table */}
-      <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+      {/* Per-Lecture Mastery Checklist — mobile cards */}
+      <div className="space-y-3 md:hidden">
+        {lectureStats.map((st) => (
+          <div
+            key={st.lec.id}
+            className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/40 p-3.5 dark:border-slate-800 dark:bg-slate-800/30"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-semibold text-sm text-slate-900 dark:text-slate-100">{st.lec.shortLabel}</p>
+                <p className="ar-text text-xs text-slate-500 dark:text-slate-400">{st.lec.titleAr}</p>
+              </div>
+              <span className="font-mono text-sm font-bold text-blue-700 dark:text-blue-400 tabular-nums shrink-0">
+                {st.readiness}%
+              </span>
+            </div>
+
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+              <div
+                className={`h-full transition-all duration-300 ${
+                  st.readiness >= 80
+                    ? 'bg-emerald-600 dark:bg-emerald-500'
+                    : 'bg-blue-700 dark:bg-blue-500'
+                }`}
+                style={{ width: `${st.readiness}%` }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
+                <span>Read {st.readDone}/{st.readTotal}</span>
+                <span>MCQ {st.mcqDone}/{st.mcqTotal}</span>
+                <span>Cards {st.cardDone}/{st.cardTotal}</span>
+              </div>
+
+              {st.readDone < st.readTotal ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenLecture(st.lec.id)}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 whitespace-nowrap shrink-0"
+                >
+                  Read
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              ) : st.mcqDone < st.mcqTotal ? (
+                <button
+                  type="button"
+                  onClick={() => onPracticeLecture(st.lec.id)}
+                  className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-2.5 py-1.5 text-xs font-semibold text-white dark:bg-blue-600 whitespace-nowrap shrink-0"
+                >
+                  Quiz
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Ready
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Per-Lecture Mastery Checklist — desktop table */}
+      <div className="hidden overflow-x-auto rounded-lg border border-slate-200 md:block dark:border-slate-800">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-xs dark:border-slate-800 dark:bg-slate-800/60">

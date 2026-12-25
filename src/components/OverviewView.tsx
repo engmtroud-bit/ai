@@ -68,7 +68,7 @@ export function OverviewView({
   const masteredCards = progress.masteredFlashcardIds.length;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:space-y-12 sm:px-6 sm:py-12">
       {/* Hero section */}
       <section className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
         <div className="flex flex-col justify-between space-y-6 lg:col-span-7">
@@ -84,11 +84,11 @@ export function OverviewView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <button
               type="button"
               onClick={() => onStartMcqMode('exam')}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap shrink-0"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-800 sm:w-auto sm:py-2.5 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap shrink-0"
             >
               Take Timed Mock Exam
               <ArrowRight className="h-4 w-4" />
@@ -96,7 +96,7 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onOpenLecture('lec1')}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 sm:w-auto sm:py-2.5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               <BookOpen className="h-4 w-4" />
               Read Lectures
@@ -104,7 +104,7 @@ export function OverviewView({
             <button
               type="button"
               onClick={onToggleDarkMode}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
               aria-label="Toggle dark mode"
             >
               {progress.darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -198,14 +198,14 @@ export function OverviewView({
         </div>
       </section>
 
-      {/* Progress strip — 4 columns full width below hero */}
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Sections Studied</p>
-          <p className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-slate-50 tabular-nums">
+      {/* Progress strip — 2x2 on phones, 4 columns on desktop */}
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-[11px] font-medium text-slate-500 sm:text-xs dark:text-slate-400">Sections Studied</p>
+          <p className="mt-1 font-display text-xl font-bold text-slate-900 sm:text-2xl dark:text-slate-50 tabular-nums">
             {studiedCount} / {totalSections}
           </p>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 sm:mt-3 dark:bg-slate-800">
             <div
               className="h-full bg-blue-700 transition-all duration-300 dark:bg-blue-500"
               style={{ width: `${Math.round((studiedCount / totalSections) * 100)}%` }}
@@ -213,12 +213,12 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">MCQs Mastered</p>
-          <p className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-slate-50 tabular-nums">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-[11px] font-medium text-slate-500 sm:text-xs dark:text-slate-400">MCQs Mastered</p>
+          <p className="mt-1 font-display text-xl font-bold text-slate-900 sm:text-2xl dark:text-slate-50 tabular-nums">
             {masteredMcqs} / {totalMcqs}
           </p>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 sm:mt-3 dark:bg-slate-800">
             <div
               className="h-full bg-emerald-600 transition-all duration-300 dark:bg-emerald-500"
               style={{ width: `${Math.round((masteredMcqs / totalMcqs) * 100)}%` }}
@@ -226,22 +226,22 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Wrong To Review</p>
-          <p className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-slate-50 tabular-nums">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-[11px] font-medium text-slate-500 sm:text-xs dark:text-slate-400">Wrong To Review</p>
+          <p className="mt-1 font-display text-xl font-bold text-slate-900 sm:text-2xl dark:text-slate-50 tabular-nums">
             {wrongCount}
           </p>
-          <p className="ar-text mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <p className="ar-text mt-1.5 text-[11px] text-slate-500 sm:mt-2 sm:text-xs dark:text-slate-400">
             {wrongCount === 0 ? 'لا توجد أخطاء معلّقة' : 'تحتاج إلى إعادة تدريب'}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Flashcards Mastered</p>
-          <p className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-slate-50 tabular-nums">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-[11px] font-medium text-slate-500 sm:text-xs dark:text-slate-400">Flashcards Mastered</p>
+          <p className="mt-1 font-display text-xl font-bold text-slate-900 sm:text-2xl dark:text-slate-50 tabular-nums">
             {masteredCards} / {totalFlashcards}
           </p>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 sm:mt-3 dark:bg-slate-800">
             <div
               className="h-full bg-blue-700 transition-all duration-300 dark:bg-blue-500"
               style={{ width: `${Math.round((masteredCards / totalFlashcards) * 100)}%` }}
@@ -333,10 +333,10 @@ export function OverviewView({
             return (
               <article
                 key={lec.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800"
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-blue-300 sm:p-6 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                     <span>
                       {lec.shortLabel} · {lec.pageCount} pages · {lecMcqCount} MCQs
                     </span>
@@ -347,7 +347,7 @@ export function OverviewView({
                   </div>
 
                   <div>
-                    <h3 className="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
+                    <h3 className="font-display text-lg font-bold text-slate-900 sm:text-xl dark:text-slate-50">
                       {lec.titleEn}
                     </h3>
                     <p className="ar-text mt-0.5 text-sm font-semibold text-blue-700 dark:text-blue-400">
@@ -363,7 +363,7 @@ export function OverviewView({
                   </p>
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 sm:mt-6 dark:border-slate-800">
                   <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                     Quiz mastery: {lecMasteredCount}/{lecMcqCount}
                   </span>

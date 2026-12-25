@@ -162,6 +162,7 @@ export function LectureReaderView({
   const { speakingKey, speakingLang, rate, setRate, speak, speakBoth, stop } = useSpeech(0.9);
   const [editingNoteKey, setEditingNoteKey] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
+  const [outlineOpen, setOutlineOpen] = useState(false);
 
   const highlightSet = useMemo(() => new Set(highlights.map((h) => h.key)), [highlights]);
   const noteMap = useMemo(() => new Map(notes.map((n) => [n.key, n])), [notes]);
@@ -190,7 +191,7 @@ export function LectureReaderView({
             type="button"
             onClick={() => speak(itemKey, textEn, 'en')}
             title="Read in English"
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+            className={`inline-flex min-h-[30px] items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap sm:min-h-0 sm:px-2 sm:py-0.5 ${
               speakingKey === itemKey && speakingLang === 'en'
                 ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/50 dark:text-blue-300'
                 : 'border-slate-200 bg-white text-slate-500 hover:border-blue-300 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
@@ -204,7 +205,7 @@ export function LectureReaderView({
             type="button"
             onClick={() => speak(itemKey, textAr, 'ar')}
             title="قراءة بالعربية"
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+            className={`inline-flex min-h-[30px] items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap sm:min-h-0 sm:px-2 sm:py-0.5 ${
               speakingKey === itemKey && speakingLang === 'ar'
                 ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:border-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-300'
                 : 'border-slate-200 bg-white text-slate-500 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
@@ -218,7 +219,7 @@ export function LectureReaderView({
             type="button"
             onClick={() => speakBoth(itemKey, textEn, textAr)}
             title="Read English then Arabic"
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+            className={`inline-flex min-h-[30px] items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap sm:min-h-0 sm:px-2 sm:py-0.5 ${
               speakingKey === itemKey && speakingLang === 'both'
                 ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-300'
                 : 'border-slate-200 bg-white text-slate-500 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
@@ -240,7 +241,7 @@ export function LectureReaderView({
                 textAr,
               })
             }
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+            className={`inline-flex min-h-[30px] items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap sm:min-h-0 sm:px-2 sm:py-0.5 ${
               isHighlighted
                 ? 'border-amber-400 bg-amber-100 text-amber-900 dark:border-amber-600 dark:bg-amber-950/60 dark:text-amber-200'
                 : 'border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-amber-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
@@ -253,7 +254,7 @@ export function LectureReaderView({
           <button
             type="button"
             onClick={() => (isEditing ? setEditingNoteKey(null) : openNoteEditor(itemKey))}
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+            className={`inline-flex min-h-[30px] items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap sm:min-h-0 sm:px-2 sm:py-0.5 ${
               savedNote
                 ? 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-700 dark:bg-blue-950/50 dark:text-blue-200'
                 : 'border-slate-200 bg-white text-slate-500 hover:border-blue-300 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
@@ -486,10 +487,10 @@ export function LectureReaderView({
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60">
                     {block.headers.map((h, i) => (
-                      <th key={i} className="px-4 py-2.5 font-semibold text-slate-900 dark:text-slate-100">
+                      <th key={i} className="px-2.5 py-2 text-xs font-semibold text-slate-900 sm:px-4 sm:py-2.5 sm:text-sm dark:text-slate-100">
                         <div>{h.en}</div>
                         {readingMode === 'bilingual' && (
-                          <div className="ar-text text-xs font-normal text-slate-500 dark:text-slate-400">
+                          <div className="ar-text text-[11px] font-normal text-slate-500 sm:text-xs dark:text-slate-400">
                             {h.ar}
                           </div>
                         )}
@@ -503,13 +504,13 @@ export function LectureReaderView({
                       {row.map((cell, cIdx) => (
                         <td
                           key={cIdx}
-                          className={`px-4 py-3 align-top text-slate-900 dark:text-slate-100 ${
+                          className={`px-2.5 py-2 align-top text-xs text-slate-900 sm:px-4 sm:py-3 sm:text-sm dark:text-slate-100 ${
                             cIdx === 0 ? 'font-medium' : ''
                           }`}
                         >
                           <div className="leading-relaxed">{cell.en}</div>
                           {readingMode === 'bilingual' && cell.ar !== cell.en && (
-                            <div className="ar-text mt-1 text-xs text-slate-600 dark:text-slate-400">
+                            <div className="ar-text mt-1 text-[11px] text-slate-600 sm:text-xs dark:text-slate-400">
                               {cell.ar}
                             </div>
                           )}
@@ -635,10 +636,10 @@ export function LectureReaderView({
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-5xl space-y-5 px-3.5 py-5 sm:space-y-6 sm:px-6 sm:py-8">
       {/* Lecture selector bar */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-900">
+      <div className="no-print flex flex-col gap-3 border-b border-slate-200 pb-4 lg:flex-row lg:items-center lg:justify-between dark:border-slate-800">
+        <div className="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg bg-slate-100 p-1 sm:flex-wrap dark:bg-slate-900">
           {LECTURES.map((lec) => {
             const active = lec.id === selectedLectureId;
             return (
@@ -666,84 +667,90 @@ export function LectureReaderView({
             <button
               type="button"
               onClick={() => setViewMode('notes')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3 whitespace-nowrap shrink-0 ${
                 viewMode === 'notes'
                   ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" />
-              Full Lecture
+              Notes
             </button>
             <button
               type="button"
               onClick={() => setViewMode('pdf')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3 whitespace-nowrap shrink-0 ${
                 viewMode === 'pdf'
                   ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
               }`}
             >
               <FileText className="h-3.5 w-3.5" />
-              Original PDF
+              PDF
             </button>
           </div>
 
           <button
             type="button"
             onClick={onOpenExamNight}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 sm:px-3 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200 whitespace-nowrap shrink-0"
           >
             <Highlighter className="h-3.5 w-3.5" />
-            Summary ({highlights.length + notes.length})
+            <span>Summary ({highlights.length + notes.length})</span>
           </button>
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 whitespace-nowrap shrink-0"
+            aria-label="Print or save PDF"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:px-3 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 whitespace-nowrap shrink-0"
           >
             <Printer className="h-3.5 w-3.5" />
-            Print / PDF
+            <span className="hidden sm:inline">Print / PDF</span>
           </button>
 
           <button
             type="button"
             onClick={() => onPracticeThisLecture(lecture.id)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 sm:px-3.5 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap shrink-0"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Practice L{lecture.number} MCQs
+            L{lecture.number} MCQs
           </button>
         </div>
       </div>
 
       {/* Lecture Header */}
       <div className="space-y-1.5">
-        <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-          {lecture.course} · {lecture.department} · {lecture.instructor} · {lecture.pageCount} pages · Complete EN + AR
+        <p className="text-[11px] text-slate-500 sm:text-xs dark:text-slate-400 tabular-nums">
+          {lecture.course} · {lecture.department} · {lecture.instructor} · {lecture.pageCount} pages
         </p>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-3xl">
+        <h1 className="font-display text-xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-50">
           {lecture.shortLabel}: {lecture.titleEn}
         </h1>
-        <p className="ar-text text-lg font-semibold text-blue-700 dark:text-blue-400">
+        <p className="ar-text text-base font-semibold text-blue-700 sm:text-lg dark:text-blue-400">
           {lecture.titleAr}
         </p>
       </div>
 
       {viewMode === 'pdf' ? (
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              Viewing exact original lecture PDF ({lecture.pageCount} pages).
-            </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-0.5">
+              <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                Original Lecture PDF ({lecture.pageCount} pages)
+              </p>
+              <p className="ar-text text-xs text-slate-500 sm:hidden dark:text-slate-400">
+                على الهاتف يُفضّل فتح الملف بملء الشاشة لتكبير الصفحات والتمرير بسهولة.
+              </p>
+            </div>
             <a
               href={lecture.pdfPath}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 sm:w-auto sm:border sm:border-slate-300 sm:bg-white sm:py-1.5 sm:text-slate-700 sm:hover:bg-slate-50 dark:sm:border-slate-700 dark:sm:bg-slate-900 dark:sm:text-slate-200"
             >
-              Open PDF in New Tab
+              Open PDF in Full Screen
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -751,7 +758,7 @@ export function LectureReaderView({
             <iframe
               src={lecture.pdfPath}
               title={`${lecture.shortLabel} Original PDF`}
-              className="h-[74vh] w-full bg-slate-100 dark:bg-slate-950"
+              className="h-[62vh] w-full bg-slate-100 sm:h-[74vh] dark:bg-slate-950"
             />
           </div>
         </div>
@@ -760,7 +767,7 @@ export function LectureReaderView({
           {/* Reading Mode, Layout, Font Scale & Search Toolbar */}
           <div className="no-print flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+              <div className="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
                 {(
                   [
                     { id: 'bilingual', label: 'EN + AR' },
@@ -787,7 +794,7 @@ export function LectureReaderView({
               </div>
 
               {readingMode === 'bilingual' && (
-                <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+                <div className="hidden items-center gap-1 rounded-lg bg-slate-100 p-1 lg:flex dark:bg-slate-800">
                   <button
                     type="button"
                     onClick={() => setBilingualLayout('stacked')}
@@ -874,21 +881,29 @@ export function LectureReaderView({
             </div>
           </div>
 
-          {/* Complete Section Jump Index */}
-          <div className="no-print rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-2.5 flex items-center justify-between gap-2 text-xs">
+          {/* Complete Section Jump Index — collapsible on phones */}
+          <div className="no-print rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+            <button
+              type="button"
+              onClick={() => setOutlineOpen((o) => !o)}
+              className="flex w-full items-center justify-between gap-2 text-left text-xs sm:pointer-events-none"
+            >
               <span className="font-semibold text-slate-700 dark:text-slate-300">
-                Lecture Outline · {lecture.sections.length} complete sections ({lecture.pageCount} pages)
+                Lecture Outline · {lecture.sections.length} sections ({lecture.pageCount} pages)
               </span>
-              <span className="ar-text text-slate-500 dark:text-slate-400">اضغط للانتقال السريع</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
+              <span className="ar-text text-blue-700 sm:text-slate-500 dark:text-blue-400 dark:sm:text-slate-400 shrink-0">
+                <span className="sm:hidden">{outlineOpen ? 'إخفاء ▲' : 'عرض الأقسام ▼'}</span>
+                <span className="hidden sm:inline">اضغط للانتقال السريع</span>
+              </span>
+            </button>
+            <div className={`${outlineOpen ? 'mt-2.5 flex' : 'hidden'} flex-wrap gap-2 sm:mt-2.5 sm:flex`}>
               {lecture.sections.map((sec) => {
                 const done = studiedSections.includes(sec.id);
                 return (
                   <a
                     key={sec.id}
                     href={`#${sec.id}`}
+                    onClick={() => setOutlineOpen(false)}
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                       done
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
@@ -897,7 +912,7 @@ export function LectureReaderView({
                   >
                     {done && <Check className="h-3 w-3" />}
                     <span>p.{sec.page}</span>
-                    <span className="max-w-[180px] truncate">{sec.headingEn}</span>
+                    <span className="max-w-[160px] truncate sm:max-w-[180px]">{sec.headingEn}</span>
                   </a>
                 );
               })}
@@ -905,7 +920,7 @@ export function LectureReaderView({
           </div>
 
           {/* Complete Stacked Lecture Sections */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {filteredSections.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
                 No matching sections found for &ldquo;{searchQuery}&rdquo;.
@@ -920,14 +935,14 @@ export function LectureReaderView({
                   <article
                     id={sec.id}
                     key={sec.id}
-                    className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6 sm:p-7 dark:border-slate-800 dark:bg-slate-900"
+                    className="scroll-mt-20 rounded-xl border border-slate-200 bg-white p-4 sm:scroll-mt-24 sm:p-7 dark:border-slate-800 dark:bg-slate-900"
                   >
-                    <div className="mb-6 flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-start sm:justify-between dark:border-slate-800">
+                    <div className="mb-5 flex flex-col gap-3 border-b border-slate-100 pb-4 sm:mb-6 sm:flex-row sm:items-start sm:justify-between dark:border-slate-800">
                       <div className="space-y-0.5">
                         <p className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                           {lecture.shortLabel} · Page {sec.page}
                         </p>
-                        <h3 className="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
+                        <h3 className="font-display text-lg font-bold text-slate-900 sm:text-xl dark:text-slate-50">
                           {sec.headingEn}
                         </h3>
                         {readingMode !== 'english' && (
@@ -1005,7 +1020,7 @@ export function LectureReaderView({
           </div>
 
           {/* Prev / Next Lecture Footer */}
-          <div className="no-print flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6 dark:border-slate-800">
+          <div className="no-print flex flex-col items-stretch justify-between gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 dark:border-slate-800">
             {prevLecture ? (
               <button
                 type="button"
@@ -1013,19 +1028,19 @@ export function LectureReaderView({
                   onSelectLecture(prevLecture.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 sm:w-auto sm:py-2.5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
-                <ArrowLeft className="h-4 w-4" />
-                {prevLecture.shortLabel}: {prevLecture.titleEn}
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+                <span className="truncate">{prevLecture.shortLabel}: {prevLecture.titleEn}</span>
               </button>
             ) : (
-              <span />
+              <span className="hidden sm:block" />
             )}
 
             <button
               type="button"
               onClick={() => onPracticeThisLecture(lecture.id)}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-3 text-xs font-semibold text-white hover:bg-blue-800 sm:w-auto sm:py-2.5 dark:bg-blue-600"
             >
               Finish Reading → Test {lecture.shortLabel} MCQs
             </button>
@@ -1037,13 +1052,13 @@ export function LectureReaderView({
                   onSelectLecture(nextLecture.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 sm:w-auto sm:py-2.5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
-                {nextLecture.shortLabel}: {nextLecture.titleEn}
-                <ArrowRight className="h-4 w-4" />
+                <span className="truncate">{nextLecture.shortLabel}: {nextLecture.titleEn}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
               </button>
             ) : (
-              <span />
+              <span className="hidden sm:block" />
             )}
           </div>
         </>

@@ -552,26 +552,53 @@ export function McqExamView({
   const answeredCount = Object.keys(answers).length;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
-      {/* Quiz Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setPhase('setup')}
-            className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
-          >
-            ← Exit
-          </button>
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-            Question {currentIndex + 1} of {sessionQuestions.length} · {answeredCount} answered
-          </span>
+    <div className="mx-auto max-w-4xl space-y-5 px-3.5 py-5 sm:space-y-6 sm:px-6 sm:py-8">
+      {/* Quiz Top Bar — two tidy rows on phones, single row on desktop */}
+      <div className="flex flex-col gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pb-4 dark:border-slate-800">
+        <div className="flex items-center justify-between gap-3 sm:justify-start">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setPhase('setup')}
+              className="rounded-md py-1 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 whitespace-nowrap"
+            >
+              ← Exit
+            </button>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+              Q{currentIndex + 1}/{sessionQuestions.length} · {answeredCount} done
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 sm:hidden">
+            {mode === 'exam' && (
+              <span
+                className={`inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums ${
+                  secondsLeft < 60 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                <Clock className="h-3.5 w-3.5" />
+                {formatTime(secondsLeft)}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => onToggleBookmark(currentQuestion.id)}
+              aria-label="Bookmark question"
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+                isBookmarked
+                  ? 'border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-300'
+                  : 'border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
+              }`}
+            >
+              <Bookmark className="h-4 w-4" fill={isBookmarked ? 'currentColor' : 'none'} />
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end sm:gap-3">
           {mode === 'exam' && (
             <span
-              className={`inline-flex items-center gap-1.5 font-mono text-xs font-semibold tabular-nums ${
+              className={`hidden items-center gap-1.5 font-mono text-xs font-semibold sm:inline-flex tabular-nums ${
                 secondsLeft < 60 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'
               }`}
             >
@@ -671,7 +698,7 @@ export function McqExamView({
             type="button"
             onClick={() => onToggleBookmark(currentQuestion.id)}
             aria-label="Bookmark question"
-            className={`inline-flex items-center justify-center rounded-lg border p-2 transition-colors ${
+            className={`hidden items-center justify-center rounded-lg border p-2 transition-colors sm:inline-flex ${
               isBookmarked
                 ? 'border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-300'
                 : 'border-slate-200 bg-white text-slate-500 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
@@ -691,18 +718,18 @@ export function McqExamView({
       </div>
 
       {/* Question Card */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+        <p className="text-[11px] font-medium text-slate-500 sm:text-xs dark:text-slate-400 tabular-nums">
           {LECTURE_MAP[currentQuestion.lectureId].shortLabel} · Page {currentQuestion.page} · {currentQuestion.topicEn}
           {currentQuestion.difficulty !== 'core' ? ` · ${currentQuestion.difficulty === 'calculation' ? 'Calculation' : 'Tricky'}` : ''}
         </p>
 
-        <h2 className="mt-3 font-display text-xl font-bold leading-snug text-slate-900 dark:text-slate-50 sm:text-2xl">
+        <h2 className="mt-2.5 font-display text-lg font-bold leading-snug text-slate-900 sm:mt-3 sm:text-2xl dark:text-slate-50">
           {currentQuestion.questionEn}
         </h2>
 
         {showArabic && (
-          <p className="ar-text mt-2 rounded-lg bg-slate-50 px-4 py-2.5 text-sm font-medium text-blue-800 dark:bg-slate-800/70 dark:text-blue-300">
+          <p className="ar-text mt-2 rounded-lg bg-slate-50 px-3.5 py-2 text-sm font-medium text-blue-800 sm:px-4 sm:py-2.5 dark:bg-slate-800/70 dark:text-blue-300">
             {currentQuestion.questionAr}
           </p>
         )}
@@ -783,12 +810,12 @@ export function McqExamView({
       </div>
 
       {/* Navigation Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-3">
         <button
           type="button"
           disabled={currentIndex === 0}
           onClick={() => setCurrentIndex((i) => i - 1)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:py-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Previous
@@ -798,7 +825,7 @@ export function McqExamView({
           <button
             type="button"
             onClick={finishSession}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-5 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-5 py-3 text-xs font-semibold text-white hover:bg-blue-800 sm:py-2.5 dark:bg-blue-600"
           >
             Finish &amp; View Results
           </button>
@@ -806,7 +833,7 @@ export function McqExamView({
           <button
             type="button"
             onClick={() => setCurrentIndex((i) => i + 1)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-5 py-3 text-xs font-semibold text-white hover:bg-slate-800 sm:py-2.5 dark:bg-slate-100 dark:text-slate-900"
           >
             Next Question
             <ArrowRight className="h-3.5 w-3.5" />
@@ -837,7 +864,7 @@ export function McqExamView({
               key={q.id}
               type="button"
               onClick={() => setCurrentIndex(idx)}
-              className={`h-8 w-8 rounded-md border font-mono text-xs font-semibold transition-colors tabular-nums ${cls}`}
+              className={`h-9 w-9 rounded-md border font-mono text-xs font-semibold transition-colors sm:h-8 sm:w-8 tabular-nums ${cls}`}
             >
               {idx + 1}
             </button>
