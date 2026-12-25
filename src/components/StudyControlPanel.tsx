@@ -73,7 +73,7 @@ export function StudyControlPanel({
 
   // Build smart day-by-day plan based on remaining days
   const planDays: DayTask[] = (() => {
-    const d = daysLeft ?? 4;
+    const d = daysLeft ?? 5;
     if (d === 1) {
       return [
         {
@@ -85,14 +85,14 @@ export function StudyControlPanel({
         },
         {
           dayLabel: 'Afternoon',
-          titleEn: 'Lectures 3 & 5 (Tables + CNN Formula)',
-          titleAr: 'المحاضرة 3 و 5: حفظ الجداول + قوانين CNN',
-          actionLabel: 'Open L3',
-          onAction: () => onOpenLecture('lec3'),
+          titleEn: 'Lectures 3, 4 & 5 (ANN, Logic Gates & CNN)',
+          titleAr: 'المحاضرات 3 و 4 و 5: الجداول + البوابات المنطقية + قوانين CNN',
+          actionLabel: 'Open L4',
+          onAction: () => onOpenLecture('lec4'),
         },
         {
           dayLabel: 'Evening',
-          titleEn: 'Full 60-Question Review & Wrong Answers',
+          titleEn: 'Full 75-Question Review & Wrong Answers',
           titleAr: 'مراجعة سريعة وحل الأسئلة الخاطئة فقط',
           actionLabel: 'Practice L5',
           onAction: () => onPracticeLecture('lec5'),
@@ -110,8 +110,8 @@ export function StudyControlPanel({
         },
         {
           dayLabel: 'Day 2',
-          titleEn: 'Lecture 3 + Lecture 5 (Notes & Tables)',
-          titleAr: 'المحاضرة 3 + المحاضرة 5 (قراءة وجداول ومختبر CNN)',
+          titleEn: 'Lectures 3, 4 & 5 (Tables, Gates & CNN)',
+          titleAr: 'المحاضرات 3 و 4 و 5 (جداول وبوابات ومختبر CNN)',
           actionLabel: 'Start L3',
           onAction: () => onOpenLecture('lec3'),
         },
@@ -148,13 +148,20 @@ export function StudyControlPanel({
       },
       {
         dayLabel: 'Day 4',
+        titleEn: 'Lecture 4: Logic Gates & Truth Tables',
+        titleAr: 'المحاضرة 4: البوابات المنطقية وجداول الحقيقة + 15 سؤالاً',
+        actionLabel: 'Study L4',
+        onAction: () => onOpenLecture('lec4'),
+      },
+      {
+        dayLabel: 'Day 5',
         titleEn: 'Lecture 5: DL, CNN Math & Activations',
         titleAr: 'المحاضرة 5: التعلم العميق وحسابات CNN + 15 سؤالاً',
         actionLabel: 'Study L5',
         onAction: () => onOpenLecture('lec5'),
       },
       {
-        dayLabel: d > 4 ? `Days 5–${d}` : 'Final Review',
+        dayLabel: d > 5 ? `Days 6–${d}` : 'Final Review',
         titleEn: 'Flashcards, Wrong Answers & Timed Mock',
         titleAr: 'بطاقات الحفظ، تصفير الأخطاء، وامتحان تجريبي كامل',
         actionLabel: 'Flashcards',
@@ -171,7 +178,7 @@ export function StudyControlPanel({
             Study Control &amp; Exam Planner
           </h2>
           <p className="ar-text text-sm text-slate-600 dark:text-slate-400">
-            اضبط موعد امتحانك وهدفك اليومي وتابع نسبة جاهزيتك الدقيقة لكل محاضرة من المحاضرات الأربع.
+            اضبط موعد امتحانك وهدفك اليومي وتابع نسبة جاهزيتك الدقيقة لكل محاضرة من المحاضرات الخمس.
           </p>
         </div>
 
@@ -343,7 +350,7 @@ export function StudyControlPanel({
       <div className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Suggested Schedule ({daysLeft ?? 4}-day plan)
+            Suggested Schedule ({daysLeft ?? 5}-day plan)
           </h3>
           <span className="ar-text text-xs text-slate-500 dark:text-slate-400">
             توزيع مقترح للمادة حسب عدد الأيام المتبقية

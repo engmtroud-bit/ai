@@ -34,10 +34,10 @@ const STUDY_PLAN_STEPS = [
   },
   {
     step: '03',
-    titleEn: 'Lock In Tables, Mappings & Formulas',
-    titleAr: 'احفظ الجداول والمطابقات والقوانين',
-    descEn: 'Focus heavily on Biological→ANN mapping (L3 p.3), NN Taxonomy (L3 p.11), ML vs DL (L5 p.2), Activation functions, and o = (i − k)/s + 1.',
-    descAr: 'ركّز على جدول Soma/Dendrite/Axon/Synapse (مح3 ص3)، جدول تصنيف الشبكات (مح3 ص11)، ML مقابل DL، ودوال التنشيط وحساب CNN.',
+    titleEn: 'Lock In Tables, Gates & Formulas',
+    titleAr: 'احفظ الجداول والبوابات والقوانين',
+    descEn: 'Focus heavily on Biological→ANN mapping (L3 p.3), NN Taxonomy (L3 p.11), Logic Gates (L4 p.5), ML vs DL (L5 p.2), and o = (i − k)/s + 1.',
+    descAr: 'ركّز على جدول Soma/Dendrite/Axon/Synapse (مح3 ص3)، تصنيف الشبكات (مح3 ص11)، جداول الحقيقة للبوابات (مح4 ص5)، ML مقابل DL، وحساب CNN.',
   },
   {
     step: '04',
@@ -74,13 +74,13 @@ export function OverviewView({
         <div className="flex flex-col justify-between space-y-6 lg:col-span-7">
           <div className="space-y-4">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Artificial Intelligence · Dr. Maha Ibrahim Khaleel · Lectures 1, 2, 3 &amp; 5
+              Artificial Intelligence · Dr. Maha Ibrahim Khaleel · Lectures 1–5
             </p>
             <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
               Study in original English, master fast with Arabic support.
             </h1>
             <p className="ar-text text-base text-slate-600 dark:text-slate-300">
-              مساحة مذاكرة متكاملة لامتحان الـ MCQ: نصوص ومصطلحات المحاضرات الأصلية باللغة الإنكليزية مع ترجمة عربية واضحة، ملفات الـ PDF الأصلية، بنك أسئلة من 60 سؤالاً، بطاقات حفظ، وحاسبة تفاعلية لقوانين CNN.
+              مساحة مذاكرة متكاملة لامتحان الـ MCQ: المحاضرات الكاملة (1–5) باللغة الإنكليزية مع ترجمة عربية، قراءة صوتية باللغتين، ملفات الـ PDF الأصلية، بنك من 75 سؤالاً، بطاقات حفظ، ومختبر تفاعلي للبوابات المنطقية وCNN.
             </p>
           </div>
 
@@ -149,10 +149,10 @@ export function OverviewView({
               >
                 <div>
                   <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    Interactive CNN Formula &amp; Pooling Lab
+                    Interactive CNN &amp; Logic Gates Lab
                   </p>
                   <p className="ar-text text-xs text-slate-500 dark:text-slate-400">
-                    تطبيق عملي على o = (i − k)/s + 1 وMax Pooling
+                    مختبر البوابات المنطقية وجداول الحقيقة + قوانين CNN
                   </p>
                 </div>
                 <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" />
@@ -192,8 +192,8 @@ export function OverviewView({
             </div>
           </div>
 
-          <p className="ar-text mt-5 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-            ملاحظة: الملفات المرفقة شملت المحاضرات 1 و2 و3 و5 (المحاضرة 4 غير مرفقة بعد).
+          <p className="ar-text mt-5 border-t border-slate-100 pt-3 text-xs text-emerald-700 dark:border-slate-800 dark:text-emerald-400">
+            مكتملة: جميع المحاضرات 1–5 مرفقة مع نطق صوتي باللغتين الإنكليزية والعربية.
           </p>
         </div>
       </section>
@@ -316,7 +316,7 @@ export function OverviewView({
             </p>
           </div>
           <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            4 PDFs · 47 pages · 60 MCQs
+            5 PDFs · 52 pages · 75 MCQs
           </span>
         </div>
 

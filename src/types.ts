@@ -1,4 +1,4 @@
-export type LectureId = 'lec1' | 'lec2' | 'lec3' | 'lec5';
+export type LectureId = 'lec1' | 'lec2' | 'lec3' | 'lec4' | 'lec5';
 
 export type NavTab = 'overview' | 'lectures' | 'mcq' | 'review' | 'glossary';
 

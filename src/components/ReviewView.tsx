@@ -35,6 +35,100 @@ const DEFAULT_POOL_MATRIX = [
   [0, 9, 2, 3],
 ];
 
+type GateId = 'AND' | 'OR' | 'NOT' | 'BUFFER' | 'NAND' | 'NOR' | 'XOR' | 'XNOR';
+
+interface GateSpec {
+  id: GateId;
+  name: string;
+  formula: string;
+  inputs: 1 | 2;
+  badge?: string;
+  ruleEn: string;
+  ruleAr: string;
+  eval: (a: number, b: number) => number;
+}
+
+const LOGIC_GATES: GateSpec[] = [
+  {
+    id: 'AND',
+    name: 'AND',
+    formula: 'F = A · B',
+    inputs: 2,
+    ruleEn: 'Logical multiplication. Output is 1 only when ALL inputs are 1.',
+    ruleAr: 'الضرب المنطقي: يكون الخرج 1 فقط عندما تكون جميع المدخلات 1.',
+    eval: (a, b) => (a === 1 && b === 1 ? 1 : 0),
+  },
+  {
+    id: 'OR',
+    name: 'OR',
+    formula: 'F = A + B',
+    inputs: 2,
+    ruleEn: 'Logical addition. Output is 1 if ANY input is 1; 0 only when all are 0.',
+    ruleAr: 'الجمع المنطقي: يكون الخرج 1 إذا كان أي مدخل 1، و0 فقط إذا كان الجميع 0.',
+    eval: (a, b) => (a === 1 || b === 1 ? 1 : 0),
+  },
+  {
+    id: 'NOT',
+    name: 'NOT (Inverter)',
+    formula: "F = A'",
+    inputs: 1,
+    badge: '1 input',
+    ruleEn: 'Inverter / inverting buffer. Complements the single input.',
+    ruleAr: 'العاكس: يعكس قيمة المدخل الوحيد (0 يصبح 1 و1 يصبح 0).',
+    eval: (a) => (a === 1 ? 0 : 1),
+  },
+  {
+    id: 'BUFFER',
+    name: 'Buffer',
+    formula: 'F = A',
+    inputs: 1,
+    badge: '1 input',
+    ruleEn: 'Passes the input value unchanged to the output.',
+    ruleAr: 'بوابة العزل (Buffer): تنقل قيمة المدخل كما هي إلى الخرج دون عكس.',
+    eval: (a) => a,
+  },
+  {
+    id: 'NAND',
+    name: 'NAND',
+    formula: "F = (A · B)'",
+    inputs: 2,
+    badge: 'Universal',
+    ruleEn: 'Universal gate (AND + NOT). Output is 0 ONLY when ALL inputs are 1.',
+    ruleAr: 'بوابة شاملة (عكس AND): يكون الخرج 0 فقط عندما تكون جميع المدخلات 1.',
+    eval: (a, b) => (a === 1 && b === 1 ? 0 : 1),
+  },
+  {
+    id: 'NOR',
+    name: 'NOR',
+    formula: "F = (A + B)'",
+    inputs: 2,
+    badge: 'Universal',
+    ruleEn: 'Universal gate (OR + NOT). Output is 1 ONLY when ALL inputs are 0.',
+    ruleAr: 'بوابة شاملة (عكس OR): يكون الخرج 1 فقط عندما تكون جميع المدخلات 0.',
+    eval: (a, b) => (a === 0 && b === 0 ? 1 : 0),
+  },
+  {
+    id: 'XOR',
+    name: 'XOR',
+    formula: "F = A'B + AB' = A ⊕ B",
+    inputs: 2,
+    badge: '2 inputs only',
+    ruleEn: 'Modulo-2 addition. Output is 1 when the two inputs are DIFFERENT.',
+    ruleAr: 'جمع معيار 2 (مدخلان فقط): يكون الخرج 1 فقط عندما يختلف المدخلان.',
+    eval: (a, b) => (a !== b ? 1 : 0),
+  },
+  {
+    id: 'XNOR',
+    name: 'XNOR',
+    formula: "F = AB + A'B' = (A ⊕ B)'",
+    inputs: 2,
+    badge: '2 inputs only',
+    ruleEn: 'Equivalence gate (XOR + NOT). Output is 1 when the two inputs are EQUAL.',
+    ruleAr: 'بوابة التكافؤ (مدخلان فقط): يكون الخرج 1 فقط عندما يتساوى المدخلان.',
+    eval: (a, b) => (a === b ? 1 : 0),
+  },
+];
+
 export function ReviewView({
   initialSection,
   progress,
@@ -50,7 +144,7 @@ export function ReviewView({
   const [fcIndex, setFcIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [shuffledOrder, setShuffledOrder] = useState<string[] | null>(null);
-  const { speakingKey, speak } = useSpeech(0.9);
+  const { speakingKey, speakingLang, speak, speakBoth } = useSpeech(0.9);
 
   // CNN Lab state
   const [inputSize, setInputSize] = useState(6);
@@ -59,6 +153,13 @@ export function ReviewView({
   const [padding, setPadding] = useState(0);
   const [poolMatrix, setPoolMatrix] = useState<number[][]>(DEFAULT_POOL_MATRIX);
   const [activeQuad, setActiveQuad] = useState<number>(0);
+
+  // Logic Gates Tester state
+  const [selectedGateId, setSelectedGateId] = useState<GateId>('XOR');
+  const [gateA, setGateA] = useState<0 | 1>(0);
+  const [gateB, setGateB] = useState<0 | 1>(1);
+  const activeGate = LOGIC_GATES.find((g) => g.id === selectedGateId) ?? LOGIC_GATES[0];
+  const gateOutput = activeGate.eval(gateA, gateB);
 
   const cards = useMemo(() => {
     const base =
@@ -125,10 +226,10 @@ export function ReviewView({
       <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between dark:border-slate-800">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-            Quick Review, Flashcards &amp; CNN Lab
+            Quick Review, Flashcards &amp; Labs
           </h1>
           <p className="ar-text text-sm text-slate-600 dark:text-slate-400">
-            ملخص الجداول الحاسمة للامتحان، بطاقات الحفظ التفاعلية، وحاسبة عملية لقوانين المحاضرة الخامسة (CNN).
+            ملخص الجداول الحاسمة للامتحان، بطاقات الحفظ التفاعلية، ومختبر عملي لقوانين CNN وبوابات المنطق (Logic Gates).
           </p>
         </div>
 
@@ -137,7 +238,7 @@ export function ReviewView({
             [
               { id: 'tables', label: 'Cheat Tables' },
               { id: 'flashcards', label: 'Flashcards' },
-              { id: 'cnn-lab', label: 'CNN Lab' },
+              { id: 'cnn-lab', label: 'CNN & Logic Labs' },
               {
                 id: 'exam-night',
                 label: `My Summary (${progress.highlights.length + progress.notes.length})`,
@@ -312,6 +413,55 @@ export function ReviewView({
               </div>
             </div>
           </section>
+          {/* Table 5: Logic Gates Summary */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-50">
+                5. Logic Gates Quick Table (L4 · Page 5)
+              </h2>
+              <span className="ar-text text-xs font-semibold text-blue-700 dark:text-blue-400">
+                البوابات الشاملة: NAND و NOR · مدخلان فقط: XOR و XNOR
+              </span>
+            </div>
+            <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60">
+                    <th className="px-4 py-2.5 font-semibold">Gate</th>
+                    <th className="px-4 py-2.5 font-semibold">Formula</th>
+                    <th className="px-4 py-2.5 font-semibold">Inputs</th>
+                    <th className="px-4 py-2.5 font-semibold">Rule · القاعدة</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {LOGIC_GATES.map((g) => (
+                    <tr key={g.id}>
+                      <td className="px-4 py-2.5 font-semibold whitespace-nowrap">
+                        {g.name}
+                        {g.badge === 'Universal' && (
+                          <span className="ml-2 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                            Universal
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-xs whitespace-nowrap">{g.formula}</td>
+                      <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
+                        {g.id === 'XOR' || g.id === 'XNOR'
+                          ? '2 only'
+                          : g.inputs === 1
+                            ? '1'
+                            : '2+'}
+                      </td>
+                      <td className="px-4 py-2.5 text-xs">
+                        <div>{g.ruleEn}</div>
+                        <div className="ar-text text-slate-500 dark:text-slate-400">{g.ruleAr}</div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
       )}
 
@@ -352,28 +502,78 @@ export function ReviewView({
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  speak(
-                    activeCard.id,
-                    `${activeCard.termEn}. ${activeCard.definitionEn}`
-                  )
-                }
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  speakingKey === activeCard.id
-                    ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
-                }`}
-              >
-                {speakingKey === activeCard.id ? (
-                  <VolumeX className="h-3.5 w-3.5" />
-                ) : (
-                  <Volume2 className="h-3.5 w-3.5" />
-                )}
-                {speakingKey === activeCard.id ? 'Stop' : 'Listen EN'}
-              </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
+                <button
+                  type="button"
+                  onClick={() =>
+                    speak(
+                      activeCard.id,
+                      `${activeCard.termEn}. ${activeCard.definitionEn}`,
+                      'en'
+                    )
+                  }
+                  title="Listen in English"
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    speakingKey === activeCard.id && speakingLang === 'en'
+                      ? 'bg-blue-600 text-white'
+                      : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {speakingKey === activeCard.id && speakingLang === 'en' ? (
+                    <VolumeX className="h-3.5 w-3.5" />
+                  ) : (
+                    <Volume2 className="h-3.5 w-3.5" />
+                  )}
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    speak(
+                      activeCard.id,
+                      `${activeCard.termAr}. ${activeCard.definitionAr}`,
+                      'ar'
+                    )
+                  }
+                  title="الاستماع بالعربية"
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    speakingKey === activeCard.id && speakingLang === 'ar'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {speakingKey === activeCard.id && speakingLang === 'ar' ? (
+                    <VolumeX className="h-3.5 w-3.5" />
+                  ) : (
+                    <Volume2 className="h-3.5 w-3.5" />
+                  )}
+                  AR
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakBoth(
+                      activeCard.id,
+                      `${activeCard.termEn}. ${activeCard.definitionEn}`,
+                      `${activeCard.termAr}. ${activeCard.definitionAr}`
+                    )
+                  }
+                  title="Read English then Arabic"
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    speakingKey === activeCard.id && speakingLang === 'both'
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {speakingKey === activeCard.id && speakingLang === 'both' ? (
+                    <VolumeX className="h-3.5 w-3.5" />
+                  ) : (
+                    <Volume2 className="h-3.5 w-3.5" />
+                  )}
+                  EN+AR
+                </button>
+              </div>
 
               <button
                 type="button"
@@ -751,6 +951,165 @@ export function ReviewView({
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   ({poolResults[activeQuad].vals.join('+')})/4 = {poolResults[activeQuad].avgExact.toFixed(2)} (slide rounds to {Math.floor(poolResults[activeQuad].avgExact)})
                 </p>
+              </div>
+            </div>
+          </section>
+          {/* Interactive Logic Gates Tester & Truth Table (Lecture 4) */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-50">
+                  Interactive Logic Gates &amp; Truth Table Tester (L4 · Pages 1–5)
+                </h2>
+                <p className="ar-text text-xs text-slate-500 dark:text-slate-400">
+                  اختر أي بوابة منطقية وغيّر قيم المدخلات A و B لرؤية الخرج الفوري والصف المطابق في جدول الحقيقة.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+                {LOGIC_GATES.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setSelectedGateId(g.id)}
+                    className={`rounded-md px-2.5 py-1 font-mono text-xs font-semibold transition-colors whitespace-nowrap ${
+                      selectedGateId === g.id
+                        ? 'bg-white text-blue-700 shadow-sm dark:bg-slate-950 dark:text-blue-400'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
+                    }`}
+                  >
+                    {g.id === 'BUFFER' ? 'Buffer' : g.id}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+              <div className="space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-800/50 lg:col-span-7">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <p className="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
+                      {activeGate.name} Gate
+                    </p>
+                    <p className="font-mono text-sm font-semibold text-blue-700 dark:text-blue-400">
+                      {activeGate.formula}
+                    </p>
+                  </div>
+                  {activeGate.badge && (
+                    <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                      {activeGate.badge}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-4 py-4">
+                  <div className="flex flex-col gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setGateA((v) => (v === 1 ? 0 : 1))}
+                      className={`inline-flex w-28 items-center justify-between rounded-lg border px-4 py-2.5 font-mono text-sm font-bold transition-colors ${
+                        gateA === 1
+                          ? 'border-blue-600 bg-blue-600 text-white'
+                          : 'border-slate-300 bg-white text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200'
+                      }`}
+                    >
+                      <span>A</span>
+                      <span className="tabular-nums">{gateA}</span>
+                    </button>
+
+                    {activeGate.inputs === 2 && (
+                      <button
+                        type="button"
+                        onClick={() => setGateB((v) => (v === 1 ? 0 : 1))}
+                        className={`inline-flex w-28 items-center justify-between rounded-lg border px-4 py-2.5 font-mono text-sm font-bold transition-colors ${
+                          gateB === 1
+                            ? 'border-blue-600 bg-blue-600 text-white'
+                            : 'border-slate-300 bg-white text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200'
+                        }`}
+                      >
+                        <span>B</span>
+                        <span className="tabular-nums">{gateB}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <span className="font-mono text-xl text-slate-400">→</span>
+
+                  <div className="flex h-20 w-24 items-center justify-center rounded-xl border-2 border-slate-300 bg-white font-mono text-sm font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100">
+                    {activeGate.id === 'BUFFER' ? 'BUF' : activeGate.id}
+                  </div>
+
+                  <span className="font-mono text-xl text-slate-400">→</span>
+
+                  <div
+                    className={`flex h-20 w-24 flex-col items-center justify-center rounded-xl border-2 font-mono transition-colors ${
+                      gateOutput === 1
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        : 'border-slate-300 bg-white text-slate-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400'
+                    }`}
+                  >
+                    <span className="text-[10px] font-semibold uppercase tracking-wide">Output F</span>
+                    <span className="text-2xl font-bold tabular-nums">{gateOutput}</span>
+                  </div>
+                </div>
+
+                <div className="space-y-1 border-t border-slate-200 pt-3 text-xs dark:border-slate-700">
+                  <p className="text-slate-700 dark:text-slate-300">{activeGate.ruleEn}</p>
+                  <p className="ar-text text-slate-600 dark:text-slate-400">{activeGate.ruleAr}</p>
+                </div>
+              </div>
+
+              <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 lg:col-span-5">
+                <table className="w-full border-collapse text-center font-mono text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-xs dark:border-slate-800 dark:bg-slate-800/60">
+                      <th className="px-4 py-2.5">A</th>
+                      {activeGate.inputs === 2 && <th className="px-4 py-2.5">B</th>}
+                      <th className="px-4 py-2.5">Output (F)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {(activeGate.inputs === 1
+                      ? ([
+                          [0, 0],
+                          [1, 0],
+                        ] as const)
+                      : ([
+                          [0, 0],
+                          [0, 1],
+                          [1, 0],
+                          [1, 1],
+                        ] as const)
+                    ).map(([a, b]) => {
+                      const out = activeGate.eval(a, b);
+                      const isActive =
+                        activeGate.inputs === 1 ? a === gateA : a === gateA && b === gateB;
+                      return (
+                        <tr
+                          key={`${a}-${b}`}
+                          onClick={() => {
+                            setGateA(a as 0 | 1);
+                            if (activeGate.inputs === 2) setGateB(b as 0 | 1);
+                          }}
+                          className={`cursor-pointer transition-colors ${
+                            isActive
+                              ? 'bg-blue-50 font-bold text-blue-800 dark:bg-blue-950/60 dark:text-blue-200'
+                              : 'bg-white text-slate-700 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/40'
+                          }`}
+                        >
+                          <td className="px-4 py-2.5 tabular-nums">{a}</td>
+                          {activeGate.inputs === 2 && <td className="px-4 py-2.5 tabular-nums">{b}</td>}
+                          <td
+                            className={`px-4 py-2.5 tabular-nums ${
+                              out === 1 ? 'text-emerald-700 dark:text-emerald-400' : ''
+                            }`}
+                          >
+                            {out}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
           </section>

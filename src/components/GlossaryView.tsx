@@ -8,7 +8,7 @@ import { LectureId } from '../types';
 export function GlossaryView() {
   const [query, setQuery] = useState('');
   const [lectureFilter, setLectureFilter] = useState<LectureId | 'all'>('all');
-  const { speakingKey, speak } = useSpeech(0.9);
+  const { speakingKey, speakingLang, speak } = useSpeech(0.9);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -31,7 +31,7 @@ export function GlossaryView() {
           Bilingual Exam Glossary
         </h1>
         <p className="ar-text mt-1 text-sm text-slate-600 dark:text-slate-400">
-          قاموس سريع لأهم {GLOSSARY_ENTRIES.length} مصطلحاً علمياً وارداً في محاضرات المادة (1، 2، 3، 5). ابحث بالإنكليزية أو العربية.
+          قاموس سريع لأهم {GLOSSARY_ENTRIES.length} مصطلحاً علمياً وارداً في محاضرات المادة (1–5) مع نطق صوتي بالإنكليزية والعربية. ابحث باللغتين.
         </p>
       </div>
 
@@ -91,7 +91,8 @@ export function GlossaryView() {
               </tr>
             ) : (
               filtered.map((item) => {
-                const isSpeaking = speakingKey === item.id;
+                const isSpeakingEn = speakingKey === item.id && speakingLang === 'en';
+                const isSpeakingAr = speakingKey === item.id && speakingLang === 'ar';
                 return (
                   <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                     <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
@@ -99,20 +100,34 @@ export function GlossaryView() {
                         <button
                           type="button"
                           aria-label={`Pronounce ${item.termEn}`}
-                          onClick={() => speak(item.id, `${item.termEn}. ${item.noteEn}`)}
+                          onClick={() => speak(item.id, `${item.termEn}. ${item.noteEn}`, 'en')}
                           className={`inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
-                            isSpeaking
+                            isSpeakingEn
                               ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/50 dark:text-blue-300'
                               : 'border-slate-200 bg-white text-slate-500 hover:border-blue-300 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
                           }`}
                         >
-                          {isSpeaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                          {isSpeakingEn ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
                         </button>
                         <span>{item.termEn}</span>
                       </div>
                     </td>
-                    <td className="ar-text px-4 py-3 font-semibold text-blue-700 dark:text-blue-400 whitespace-nowrap">
-                      {item.termAr}
+                    <td className="ar-text px-4 py-3 text-right font-semibold text-blue-700 dark:text-blue-400 whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-2">
+                        <span>{item.termAr}</span>
+                        <button
+                          type="button"
+                          aria-label={`نطق ${item.termAr}`}
+                          onClick={() => speak(item.id, `${item.termAr}. ${item.noteAr}`, 'ar')}
+                          className={`inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
+                            isSpeakingAr
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:border-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-300'
+                              : 'border-slate-200 bg-white text-slate-500 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
+                          }`}
+                        >
+                          {isSpeakingAr ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                        </button>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
                       <div>{item.noteEn}</div>

@@ -63,7 +63,7 @@ export function McqExamView({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const showArabic = progress.showMcqArabic;
-  const { speakingKey, speak, stop } = useSpeech(0.9);
+  const { speakingKey, speakingLang, speak, speakBoth, stop } = useSpeech(0.9);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [sessionLabel, setSessionLabel] = useState('');
 
@@ -467,7 +467,7 @@ export function McqExamView({
             </p>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {byLecture.map(({ lec, total, right }) => (
               <div key={lec.id} className="rounded-lg border border-slate-100 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/50">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{lec.shortLabel}</p>
@@ -579,27 +579,81 @@ export function McqExamView({
               {formatTime(secondsLeft)}
             </span>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              const opts = currentQuestion.options
-                .map((o, i) => `${OPTION_LETTERS[i]}: ${o.en}`)
-                .join('. ');
-              speak(currentQuestion.id, `${currentQuestion.questionEn}. ${opts}`);
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-              speakingKey === currentQuestion.id
-                ? 'border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
-            }`}
-          >
-            {speakingKey === currentQuestion.id ? (
-              <VolumeX className="h-3.5 w-3.5" />
-            ) : (
-              <Volume2 className="h-3.5 w-3.5" />
-            )}
-            {speakingKey === currentQuestion.id ? 'Stop' : 'Listen EN'}
-          </button>
+          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
+            <button
+              type="button"
+              onClick={() => {
+                const opts = currentQuestion.options
+                  .map((o, i) => `${OPTION_LETTERS[i]}: ${o.en}`)
+                  .join('. ');
+                speak(currentQuestion.id, `${currentQuestion.questionEn}. ${opts}`, 'en');
+              }}
+              title="Listen in English"
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                speakingKey === currentQuestion.id && speakingLang === 'en'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700'
+              }`}
+            >
+              {speakingKey === currentQuestion.id && speakingLang === 'en' ? (
+                <VolumeX className="h-3.5 w-3.5" />
+              ) : (
+                <Volume2 className="h-3.5 w-3.5" />
+              )}
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const optsAr = currentQuestion.options
+                  .map((o, i) => `${OPTION_LETTERS[i]}: ${o.ar}`)
+                  .join('. ');
+                speak(currentQuestion.id, `${currentQuestion.questionAr}. ${optsAr}`, 'ar');
+              }}
+              title="الاستماع بالعربية"
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                speakingKey === currentQuestion.id && speakingLang === 'ar'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700'
+              }`}
+            >
+              {speakingKey === currentQuestion.id && speakingLang === 'ar' ? (
+                <VolumeX className="h-3.5 w-3.5" />
+              ) : (
+                <Volume2 className="h-3.5 w-3.5" />
+              )}
+              AR
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const optsEn = currentQuestion.options
+                  .map((o, i) => `${OPTION_LETTERS[i]}: ${o.en}`)
+                  .join('. ');
+                const optsAr = currentQuestion.options
+                  .map((o, i) => `${OPTION_LETTERS[i]}: ${o.ar}`)
+                  .join('. ');
+                speakBoth(
+                  currentQuestion.id,
+                  `${currentQuestion.questionEn}. ${optsEn}`,
+                  `${currentQuestion.questionAr}. ${optsAr}`
+                );
+              }}
+              title="Read English then Arabic"
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                speakingKey === currentQuestion.id && speakingLang === 'both'
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700'
+              }`}
+            >
+              {speakingKey === currentQuestion.id && speakingLang === 'both' ? (
+                <VolumeX className="h-3.5 w-3.5" />
+              ) : (
+                <Volume2 className="h-3.5 w-3.5" />
+              )}
+              EN+AR
+            </button>
+          </div>
 
           <button
             type="button"

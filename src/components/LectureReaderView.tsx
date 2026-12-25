@@ -117,6 +117,23 @@ function extractEnglishText(blocks: ContentBlock[]): string {
   return parts.join('. ');
 }
 
+function extractArabicText(blocks: ContentBlock[]): string {
+  const parts: string[] = [];
+  for (const b of blocks) {
+    if (b.type === 'paragraph' || b.type === 'subheading' || b.type === 'examNote') {
+      parts.push(b.ar);
+    } else if (b.type === 'list') {
+      parts.push(b.items.map((i) => i.ar).join('. '));
+    } else if (b.type === 'diagramNote') {
+      parts.push(b.title.ar, b.steps.map((s) => s.ar).join('. '));
+    } else if (b.type === 'table') {
+      if (b.caption) parts.push(b.caption.ar);
+      parts.push(b.rows.map((r) => r.map((c) => c.ar).join('، ')).join('. '));
+    }
+  }
+  return parts.join('. ');
+}
+
 export function LectureReaderView({
   selectedLectureId,
   onSelectLecture,
@@ -142,7 +159,7 @@ export function LectureReaderView({
   const [fontScale, setFontScale] = useState<FontScale>('normal');
   const [searchQuery, setSearchQuery] = useState('');
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
-  const { speakingKey, rate, setRate, speak, stop } = useSpeech(0.9);
+  const { speakingKey, speakingLang, rate, setRate, speak, speakBoth, stop } = useSpeech(0.9);
   const [editingNoteKey, setEditingNoteKey] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
 
@@ -168,18 +185,47 @@ export function LectureReaderView({
 
     return (
       <div className="mt-2 space-y-2">
-        <div className="no-print flex flex-wrap items-center gap-2">
+        <div className="no-print flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onClick={() => speak(itemKey, textEn)}
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
-              speakingKey === itemKey
+            onClick={() => speak(itemKey, textEn, 'en')}
+            title="Read in English"
+            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+              speakingKey === itemKey && speakingLang === 'en'
                 ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/50 dark:text-blue-300'
                 : 'border-slate-200 bg-white text-slate-500 hover:border-blue-300 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
             }`}
           >
-            {speakingKey === itemKey ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
-            {speakingKey === itemKey ? 'Stop' : 'Listen'}
+            {speakingKey === itemKey && speakingLang === 'en' ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
+            {speakingKey === itemKey && speakingLang === 'en' ? 'Stop' : 'EN'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => speak(itemKey, textAr, 'ar')}
+            title="قراءة بالعربية"
+            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+              speakingKey === itemKey && speakingLang === 'ar'
+                ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:border-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-300'
+                : 'border-slate-200 bg-white text-slate-500 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
+            }`}
+          >
+            {speakingKey === itemKey && speakingLang === 'ar' ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
+            {speakingKey === itemKey && speakingLang === 'ar' ? 'إيقاف' : 'AR'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => speakBoth(itemKey, textEn, textAr)}
+            title="Read English then Arabic"
+            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+              speakingKey === itemKey && speakingLang === 'both'
+                ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-300'
+                : 'border-slate-200 bg-white text-slate-500 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
+            }`}
+          >
+            {speakingKey === itemKey && speakingLang === 'both' ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
+            {speakingKey === itemKey && speakingLang === 'both' ? 'Stop' : 'EN+AR'}
           </button>
 
           <button
@@ -283,8 +329,25 @@ export function LectureReaderView({
     setRevealedKeys((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handleToggleSpeak = (sectionId: string, headingEn: string, blocks: ContentBlock[]) => {
-    speak(sectionId, `${headingEn}. ${extractEnglishText(blocks)}`);
+  const handleToggleSpeakEn = (sectionId: string, headingEn: string, blocks: ContentBlock[]) => {
+    speak(sectionId, `${headingEn}. ${extractEnglishText(blocks)}`, 'en');
+  };
+
+  const handleToggleSpeakAr = (sectionId: string, headingAr: string, blocks: ContentBlock[]) => {
+    speak(sectionId, `${headingAr}. ${extractArabicText(blocks)}`, 'ar');
+  };
+
+  const handleToggleSpeakBoth = (
+    sectionId: string,
+    headingEn: string,
+    headingAr: string,
+    blocks: ContentBlock[]
+  ) => {
+    speakBoth(
+      sectionId,
+      `${headingEn}. ${extractEnglishText(blocks)}`,
+      `${headingAr}. ${extractArabicText(blocks)}`
+    );
   };
 
   const filteredSections = useMemo(() => {
@@ -779,7 +842,7 @@ export function LectureReaderView({
 
               <div
                 className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
-                title="English audio reading speed"
+                title="English & Arabic audio reading speed"
               >
                 <Volume2 className="mx-1 h-3.5 w-3.5 text-slate-500" />
                 {SPEECH_RATES.map((r) => (
@@ -850,7 +913,9 @@ export function LectureReaderView({
             ) : (
               filteredSections.map((sec) => {
                 const isStudied = studiedSections.includes(sec.id);
-                const isSpeaking = speakingKey === sec.id;
+                const isSpeakingEn = speakingKey === sec.id && speakingLang === 'en';
+                const isSpeakingAr = speakingKey === sec.id && speakingLang === 'ar';
+                const isSpeakingBoth = speakingKey === sec.id && speakingLang === 'both';
                 return (
                   <article
                     id={sec.id}
@@ -872,20 +937,48 @@ export function LectureReaderView({
                         )}
                       </div>
 
-                      <div className="no-print flex items-center gap-2 shrink-0 self-start">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleSpeak(sec.id, sec.headingEn, sec.blocks)}
-                          title="Listen to English section pronunciation"
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                            isSpeaking
-                              ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300'
-                              : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                          }`}
-                        >
-                          {isSpeaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                          {isSpeaking ? 'Stop' : 'Listen EN'}
-                        </button>
+                      <div className="no-print flex flex-wrap items-center gap-1.5 shrink-0 self-start">
+                        <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSpeakEn(sec.id, sec.headingEn, sec.blocks)}
+                            title="Listen in English"
+                            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                              isSpeakingEn
+                                ? 'bg-blue-600 text-white'
+                                : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700'
+                            }`}
+                          >
+                            {isSpeakingEn ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
+                            EN
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSpeakAr(sec.id, sec.headingAr, sec.blocks)}
+                            title="الاستماع بالعربية"
+                            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                              isSpeakingAr
+                                ? 'bg-emerald-600 text-white'
+                                : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700'
+                            }`}
+                          >
+                            {isSpeakingAr ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
+                            AR
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSpeakBoth(sec.id, sec.headingEn, sec.headingAr, sec.blocks)}
+                            title="Read English then Arabic sequentially"
+                            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                              isSpeakingBoth
+                                ? 'bg-indigo-600 text-white'
+                                : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700'
+                            }`}
+                          >
+                            {isSpeakingBoth ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
+                            EN+AR
+                          </button>
+                        </div>
 
                         <button
                           type="button"

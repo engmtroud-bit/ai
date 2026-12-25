@@ -141,7 +141,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
-          <span>AI Exam Studio · Computer Techniques Engineering · Lectures 1, 2, 3 &amp; 5</span>
+          <span>AI Exam Studio · Computer Techniques Engineering · Lectures 1–5</span>
           <span className="ar-text">تُحفظ نتائجك وتقدمك محلياً داخل المتصفح</span>
         </div>
       </footer>
