@@ -20,6 +20,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { LECTURES, LECTURE_MAP } from '../data';
+import { AUTHOR_CREDIT, STUDY_WISDOM_QUOTES } from '../data/quotes';
 import { SPEECH_RATES, useSpeech } from '../hooks/useSpeech';
 import { ContentBlock, LectureId, ReadingMode, SavedHighlight, SavedNote } from '../types';
 
@@ -1017,6 +1018,16 @@ export function LectureReaderView({
                 );
               })
             )}
+          </div>
+
+          {/* Closing Motivational Quote & Student Credit */}
+          <div className="print-card rounded-xl border border-dashed border-blue-200 bg-blue-50/40 px-5 py-4 text-center dark:border-blue-900/60 dark:bg-blue-950/20">
+            <p className="ar-text text-center text-sm font-semibold text-blue-950 dark:text-blue-100">
+              {STUDY_WISDOM_QUOTES[(lecture.number - 1) % STUDY_WISDOM_QUOTES.length]}
+            </p>
+            <p className="ar-text mt-1.5 text-center text-xs font-bold text-blue-700 dark:text-blue-400">
+              {AUTHOR_CREDIT}
+            </p>
           </div>
 
           {/* Prev / Next Lecture Footer */}

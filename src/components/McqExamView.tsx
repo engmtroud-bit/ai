@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { LECTURES, LECTURE_MAP } from '../data';
 import { MCQ_BANK } from '../data/mcqBank';
+import { AUTHOR_CREDIT, CLOSING_WISDOM_QUOTE } from '../data/quotes';
 import { useSpeech } from '../hooks/useSpeech';
 import { LectureId, McqQuestion, StudyProgress } from '../types';
 import { PrintableMcqSheet } from './PrintableMcqSheet';
@@ -571,6 +572,15 @@ export function McqExamView({
               </article>
             );
           })}
+
+          <div className="print-card rounded-xl border border-dashed border-blue-200 bg-blue-50/40 px-5 py-4 text-center dark:border-blue-900/60 dark:bg-blue-950/20">
+            <p className="ar-text text-center text-sm font-semibold text-blue-950 dark:text-blue-100">
+              {CLOSING_WISDOM_QUOTE}
+            </p>
+            <p className="ar-text mt-1.5 text-center text-xs font-bold text-blue-700 dark:text-blue-400">
+              {AUTHOR_CREDIT}
+            </p>
+          </div>
         </div>
       </div>
     );
