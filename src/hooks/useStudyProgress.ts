@@ -69,11 +69,28 @@ export function useStudyProgress() {
   }, [progress]);
 
   useEffect(() => {
+    const root = document.documentElement;
     if (progress.darkMode) {
-      document.documentElement.classList.add('dark');
+      root.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('dark');
+      root.classList.remove('dark');
     }
+
+    const handleBeforePrint = () => {
+      root.classList.remove('dark');
+    };
+    const handleAfterPrint = () => {
+      if (progress.darkMode) {
+        root.classList.add('dark');
+      }
+    };
+
+    window.addEventListener('beforeprint', handleBeforePrint);
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', handleBeforePrint);
+      window.removeEventListener('afterprint', handleAfterPrint);
+    };
   }, [progress.darkMode]);
 
   const toggleSectionStudied = (sectionId: string) => {

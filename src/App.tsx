@@ -143,7 +143,7 @@ export default function App() {
         {activeTab === 'glossary' && <GlossaryView />}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white pt-6 pb-24 text-center text-xs text-slate-500 md:py-6 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+      <footer className="site-footer border-t border-slate-200 bg-white pt-6 pb-24 text-center text-xs text-slate-500 md:py-6 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
           <span>AI Exam Studio · Computer Techniques Engineering · Lectures 1–5</span>
           <span className="ar-text font-semibold text-blue-700 dark:text-blue-400">{AUTHOR_CREDIT}</span>

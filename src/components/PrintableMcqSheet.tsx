@@ -34,6 +34,14 @@ export function PrintableMcqSheet({
   const [showAnswersInline, setShowAnswersInline] = useState(true);
   const [includeAnswerKey, setIncludeAnswerKey] = useState(true);
 
+  const handlePrint = () => {
+    const root = document.documentElement;
+    root.classList.remove('dark');
+    window.requestAnimationFrame(() => {
+      window.print();
+    });
+  };
+
   const questions = useMemo(() => {
     if (lectureFilter === 'all') return MCQ_BANK;
     return MCQ_BANK.filter((q) => q.lectureId === lectureFilter);
@@ -86,7 +94,7 @@ export function PrintableMcqSheet({
 
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={handlePrint}
             className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap"
           >
             <Printer className="h-4 w-4" />
@@ -250,8 +258,8 @@ export function PrintableMcqSheet({
                             key={optIdx}
                             className={`flex items-start gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${
                               highlightCorrect
-                                ? 'border-2 border-emerald-600 bg-emerald-50 text-emerald-950 dark:border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-100'
-                                : 'border-slate-200 bg-slate-50/50 text-slate-800 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-200'
+                                ? 'print-correct border-2 border-emerald-600 bg-emerald-50 text-emerald-950 dark:border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-100'
+                                : 'print-option border-slate-200 bg-slate-50/50 text-slate-800 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-200'
                             }`}
                           >
                             <span className="font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0">
@@ -281,7 +289,7 @@ export function PrintableMcqSheet({
                     </div>
 
                     {showAnswersInline && (
-                      <div className="mt-2.5 rounded-lg border border-emerald-200 bg-emerald-50/40 px-3 py-1.5 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/20">
+                      <div className="print-explanation mt-2.5 rounded-lg border border-emerald-200 bg-emerald-50/40 px-3 py-1.5 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/20">
                         <p className="font-semibold text-emerald-800 dark:text-emerald-300">
                           Answer: {OPTION_LETTERS[q.correctIndex]} — {q.explanationEn}
                         </p>
@@ -296,8 +304,8 @@ export function PrintableMcqSheet({
                 );
               })}
 
-              {/* Page-end motivational quote strip */}
-              <footer className="print-card flex flex-col gap-1.5 rounded-xl border border-dashed border-blue-200 bg-blue-50/40 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-blue-900/60 dark:bg-blue-950/20">
+              {/* Page-end motivational quote strip (always visible when printing) */}
+              <div className="print-quote flex flex-col gap-1.5 rounded-xl border border-dashed border-blue-200 bg-blue-50/40 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-blue-900/60 dark:bg-blue-950/20">
                 <p className="ar-text flex-1 text-xs font-medium text-blue-900 dark:text-blue-200">
                   <Sparkles className="ml-1.5 inline h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   {quote}
@@ -305,15 +313,15 @@ export function PrintableMcqSheet({
                 <span className="shrink-0 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap self-end sm:self-center">
                   صفحة {pg.pageNum} / {totalLogicalPages}
                 </span>
-              </footer>
+              </div>
 
               {/* Closing credit if answer key is disabled and this is the very end */}
               {isLastQuestionPage && !includeAnswerKey && (
-                <div className="print-card rounded-xl border border-slate-300 bg-slate-50 px-5 py-4 text-center dark:border-slate-700 dark:bg-slate-900">
+                <div className="print-quote rounded-xl border border-slate-300 bg-slate-50 px-5 py-4 text-center dark:border-slate-700 dark:bg-slate-900">
                   <p className="ar-text text-center text-sm font-semibold text-slate-800 dark:text-slate-100">
                     {CLOSING_WISDOM_QUOTE}
                   </p>
-                  <p className="ar-text mt-2 text-center text-sm font-bold text-blue-700 dark:text-blue-400">
+                  <p className="print-credit ar-text mt-2 text-center text-sm font-bold text-blue-700 dark:text-blue-400">
                     {AUTHOR_CREDIT}
                   </p>
                 </div>
@@ -350,12 +358,12 @@ export function PrintableMcqSheet({
           </div>
 
           {/* Final closing wisdom + student credit */}
-          <div className="mt-8 rounded-xl border border-dashed border-blue-300 bg-blue-50/50 px-5 py-5 text-center dark:border-blue-800 dark:bg-blue-950/30">
+          <div className="print-quote mt-8 rounded-xl border border-dashed border-blue-300 bg-blue-50/50 px-5 py-5 text-center dark:border-blue-800 dark:bg-blue-950/30">
             <p className="ar-text text-center text-sm font-semibold leading-relaxed text-blue-950 dark:text-blue-100">
               <Sparkles className="ml-1.5 inline h-4 w-4 text-blue-600 dark:text-blue-400" />
               {CLOSING_WISDOM_QUOTE}
             </p>
-            <p className="ar-text mt-3 text-center text-base font-bold text-blue-700 dark:text-blue-400">
+            <p className="print-credit ar-text mt-3 text-center text-base font-bold text-blue-700 dark:text-blue-400">
               {AUTHOR_CREDIT}
             </p>
             <p className="mt-1 font-mono text-[10px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">

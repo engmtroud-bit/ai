@@ -91,34 +91,104 @@
     margin: 12mm;
   }
 
+  :root,
+  html,
+  html.dark,
+  body {
+    color-scheme: light !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10pt !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   header,
-  footer,
+  footer.site-footer,
   nav,
   .no-print {
     display: none !important;
   }
 
-  html,
-  body {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    font-size: 10.5pt !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+  /* Strip any dark-mode backgrounds on wrappers, cards, and options */
+  #root,
+  #root > div,
+  main,
+  section,
+  article,
+  div {
+    background-color: transparent !important;
+    box-shadow: none !important;
   }
 
+  #root,
+  #root > div,
   main {
-    padding-bottom: 0 !important;
+    min-height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Readable dark text on white paper */
+  h1, h2, h3, h4, p, span, li, td, th, strong, dt, dd {
+    color: #0f172a !important;
+  }
+
+  .ar-text {
+    color: #1e293b !important;
   }
 
   article,
   .print-card {
     break-inside: avoid;
     page-break-inside: avoid;
-    border-color: #cbd5e1 !important;
     background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
     color: #0f172a !important;
     box-shadow: none !important;
+  }
+
+  .print-option {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-correct {
+    background: #ecfdf5 !important;
+    background-color: #ecfdf5 !important;
+    border: 2px solid #059669 !important;
+  }
+
+  .print-correct,
+  .print-correct span,
+  .print-correct p {
+    color: #064e3b !important;
+  }
+
+  .print-explanation {
+    background: #f0fdf4 !important;
+    background-color: #f0fdf4 !important;
+    border-color: #86efac !important;
+  }
+
+  .print-quote {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    border: 1px dashed #64748b !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-quote,
+  .print-quote p {
+    color: #0f172a !important;
+  }
+
+  .print-credit {
+    color: #1d4ed8 !important;
   }
 
   .print-page-break {
