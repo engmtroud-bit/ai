@@ -80,7 +80,7 @@ export function OverviewView({
               Study in original English, master fast with Arabic support.
             </h1>
             <p className="ar-text text-base text-slate-600 dark:text-slate-300">
-              مساحة مذاكرة متكاملة لامتحان الـ MCQ: المحاضرات الكاملة (1–5) باللغة الإنكليزية مع ترجمة عربية، قراءة صوتية باللغتين، ملفات الـ PDF الأصلية، بنك من 75 سؤالاً، بطاقات حفظ، ومختبر تفاعلي للبوابات المنطقية وCNN.
+              مساحة مذاكرة متكاملة لامتحان الـ MCQ: المحاضرات الكاملة (1–5) باللغة الإنكليزية مع ترجمة عربية، قراءة صوتية باللغتين، ملفات الـ PDF الأصلية، بنك من {totalMcqs} سؤالاً قابلاً للطباعة، بطاقات حفظ، ومختبر تفاعلي للبوابات المنطقية وCNN.
             </p>
           </div>
 
@@ -316,7 +316,7 @@ export function OverviewView({
             </p>
           </div>
           <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            5 PDFs · 52 pages · 75 MCQs
+            5 PDFs · 52 pages · {totalMcqs} MCQs
           </span>
         </div>
 

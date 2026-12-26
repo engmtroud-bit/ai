@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Languages,
+  Printer,
   RotateCcw,
   Shuffle,
   Volume2,
@@ -16,6 +17,7 @@ import { LECTURES, LECTURE_MAP } from '../data';
 import { MCQ_BANK } from '../data/mcqBank';
 import { useSpeech } from '../hooks/useSpeech';
 import { LectureId, McqQuestion, StudyProgress } from '../types';
+import { PrintableMcqSheet } from './PrintableMcqSheet';
 
 export interface McqInitialConfig {
   lectureFilter?: LectureId | 'all';
@@ -52,11 +54,11 @@ export function McqExamView({
   onSetShowMcqArabic,
   onAddQuizRecord,
 }: McqExamViewProps) {
-  const [phase, setPhase] = useState<'setup' | 'running' | 'results'>('setup');
+  const [phase, setPhase] = useState<'setup' | 'running' | 'results' | 'printable'>('setup');
   const [lectureFilter, setLectureFilter] = useState<LectureId | 'all'>('all');
   const [pool, setPool] = useState<'all' | 'wrong' | 'bookmarked' | 'tricky'>('all');
   const [mode, setMode] = useState<'practice' | 'exam'>('practice');
-  const [countOption, setCountOption] = useState<'10' | '15' | '30' | 'all'>('15');
+  const [countOption, setCountOption] = useState<'10' | '15' | '30' | '50' | 'all'>('15');
   const [shuffleQuestions, setShuffleQuestions] = useState(true);
 
   const [sessionQuestions, setSessionQuestions] = useState<McqQuestion[]>([]);
@@ -187,16 +189,35 @@ export function McqExamView({
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
+  if (phase === 'printable') {
+    return (
+      <PrintableMcqSheet
+        initialLectureFilter={lectureFilter}
+        onBack={() => setPhase('setup')}
+      />
+    );
+  }
+
   if (phase === 'setup') {
     return (
       <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
-        <div className="border-b border-slate-200 pb-4 dark:border-slate-800">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-            MCQ Practice &amp; Mock Exam
-          </h1>
-          <p className="ar-text mt-1 text-sm text-slate-600 dark:text-slate-400">
-            الأسئلة والاختيارات معروضة باللغة الإنكليزية مع الترجمة العربية افتراضياً، ويمكنك إخفاء الترجمة متى ما أردت اختبار نفسك كالامتحان الحقيقي.
-          </p>
+        <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between dark:border-slate-800">
+          <div>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+              MCQ Practice &amp; Mock Exam
+            </h1>
+            <p className="ar-text mt-1 text-sm text-slate-600 dark:text-slate-400">
+              بنك كامل يضم {MCQ_BANK.length} سؤالاً باللغة الإنكليزية مع الترجمة العربية تحت كل سؤال، ويمكنك عرضها جميعاً وطباعتها كملف PDF أو ورق A4.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPhase('printable')}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-blue-600 bg-blue-50 px-4 py-2.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 sm:w-auto dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-950/70 whitespace-nowrap shrink-0"
+          >
+            <Printer className="h-4 w-4" />
+            Print All {MCQ_BANK.length} MCQs · طباعة الأسئلة
+          </button>
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -345,19 +366,19 @@ export function McqExamView({
 
             {/* Count + Shuffle */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 dark:border-slate-800">
-              <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
-                {(['10', '15', '30', 'all'] as const).map((cnt) => (
+              <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+                {(['10', '15', '30', '50', 'all'] as const).map((cnt) => (
                   <button
                     key={cnt}
                     type="button"
                     onClick={() => setCountOption(cnt)}
-                    className={`rounded-md px-3 py-1 text-xs font-semibold tabular-nums ${
+                    className={`rounded-md px-3 py-1 text-xs font-semibold tabular-nums whitespace-nowrap ${
                       countOption === cnt
                         ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-100'
                         : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
-                    {cnt === 'all' ? 'All' : cnt}
+                    {cnt === 'all' ? `All (${matchingPool.length})` : cnt}
                   </button>
                 ))}
               </div>
@@ -478,7 +499,7 @@ export function McqExamView({
             ))}
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="no-print mt-6 flex flex-wrap gap-3">
             {missedQuestions.length > 0 && (
               <button
                 type="button"
@@ -489,6 +510,14 @@ export function McqExamView({
                 Retry Missed ({missedQuestions.length})
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Print Review · طباعة المراجعة
+            </button>
             <button
               type="button"
               onClick={() => setPhase('setup')}
